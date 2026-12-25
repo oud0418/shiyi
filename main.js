@@ -3760,9 +3760,21 @@ if (!sharedUrlParams.has('nophotos')) {
   const su = document.getElementById('sound-unlock');
   const suOk = document.getElementById('su-ok');
   function start() {
-    const rp = document.getElementById('btn-replay');
-    if (rp) { try { rp.click(); } catch (e) {} }
-    try { ensureAudioReady(); } catch (e) {}
+    // 1) 立即解锁音频并开启八音盒音乐（关键：先 resume，再确保 musicPlaying 开启并起播）
+    try {
+      ensureAudioReady().then(function () {
+        if (typeof setSoundEnabled === 'function') { setSoundEnabled(true); }
+        if (typeof startMusicIfIdle === 'function') { startMusicIfIdle(); }
+        // 兜底：确保第一声即刻响起
+        try { playMusicBoxNote(523.25); } catch (e) {}
+      });
+    } catch (e) {}
+    // 2) 从头重播开场剧情
+    try {
+      const rp = document.getElementById('btn-replay');
+      if (rp) { rp.click(); }
+    } catch (e) {}
+    // 3) 关闭提示遮罩
     if (su) { su.style.display = 'none'; }
   }
   if (suOk) { suOk.addEventListener('click', function (e) { e.stopPropagation(); start(); }); }
