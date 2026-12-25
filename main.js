@@ -959,9 +959,11 @@ function buildMerryChristmasParticles() {
   ctx.shadowBlur = 5;
   ctx.fillStyle = '#ffffff';
   // 有照片版显示 “Yii Merry Christmas”，无照片版（?nophotos=1）去掉 Yii 显示 “Merry Christmas”
-  const merryLabel = new URLSearchParams(window.location.search).has('nophotos')
-    ? 'Merry Christmas'
-    : 'Yii Merry Christmas';
+  // 用户通过「编辑祝福语」自定义后优先使用 customMerryLabel
+  const merryLabel = window.customMerryLabel
+    || (new URLSearchParams(window.location.search).has('nophotos')
+      ? 'Merry Christmas'
+      : 'Yii Merry Christmas');
   ctx.fillText(merryLabel, w / 2, h / 2 + 6);
   ctx.restore();
 
@@ -3761,4 +3763,51 @@ if (!sharedUrlParams.has('nophotos')) {
   }
   if (suOk) { suOk.addEventListener('click', function (e) { e.stopPropagation(); start(); }); }
   if (su) { su.addEventListener('click', start); }
+})();
+
+// ============================================================================
+// 「编辑祝福语」：功能菜单入口，弹输入框修改树下粒子文字并即时重建
+// ============================================================================
+(function () {
+  const btn = document.getElementById('btn-edit-text');
+  const dialog = document.getElementById('text-edit-dialog');
+  const input = document.getElementById('text-edit-input');
+  const ok = document.getElementById('text-edit-ok');
+  const cancel = document.getElementById('text-edit-cancel');
+  if (!btn || !dialog || !input || !ok || !cancel) return;
+
+  function openDialog() {
+    input.value = window.customMerryLabel || '';
+    dialog.classList.remove('hidden');
+    setTimeout(function () { input.focus(); }, 50);
+  }
+  function closeDialog() {
+    dialog.classList.add('hidden');
+  }
+  function apply() {
+    const text = input.value.trim();
+    if (!text) { closeDialog(); return; }
+    window.customMerryLabel = text;
+    try { buildMerryChristmasParticles(); } catch (e) { console.warn(e); }
+    // 重置书写进度：让新文字从头完整显示（无需重播整个开场）
+    try {
+      merryTextReveal = 1.2;
+      merryTextCompleted = true;
+      merryStrokeMat.uniforms.uReveal.value = 1.2;
+      merryStrokeMat.uniforms.uOpacity.value = 1.0;
+      merryTextMat.uniforms.uOpacity.value = 1.0;
+      merryTextGroup.visible = true;
+    } catch (e) { console.warn(e); }
+    closeDialog();
+  }
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    openDialog();
+  });
+  ok.addEventListener('click', apply);
+  cancel.addEventListener('click', closeDialog);
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') apply();
+    if (e.key === 'Escape') closeDialog();
+  });
 })();
