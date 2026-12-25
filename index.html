@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Noel.js — 冰晶星尘圣诞树</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500&family=Great+Vibes&family=Noto+Serif+SC:wght@300;500;600&family=Quicksand:wght@300;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three-0.170.0/build/three.module.js",
+        "three/addons/": "./vendor/three-0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <link rel="modulepreload" href="./vendor/three-0.170.0/build/three.module.js" />
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Opening code typewriter overlay (fades out once the tree blooms) -->
+  <div id="intro-code" class="intro-code">
+    <div id="intro-code-lines" class="intro-code-inner"></div>
+  </div>
+
+  <!-- Top minimal header -->
+  <header class="top-bar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-title">NOEL.JS</span>
+      <span class="brand-sub">Frozen Crystal Tree</span>
+    </div>
+    <div class="top-right-stack">
+      <div class="top-actions">
+        <button id="btn-add-photo" class="pill-btn" title="添加照片到圣诞树旁">
+          <span class="icon">＋</span>
+          <span class="label">添加照片</span>
+        </button>
+        <button id="btn-manage-photos" class="pill-btn hidden" title="管理/删除已添加照片">
+          <span class="icon">▤</span>
+          <span class="label" id="photo-count-label">照片 (0)</span>
+        </button>
+        <input id="photo-input" type="file" accept="image/*" multiple hidden />
+        <button id="btn-gesture" class="pill-btn" title="开启/关闭 AI 摄像头手势控制">
+          <span class="icon">✋</span>
+          <span class="label">手势</span>
+        </button>
+        <button id="btn-menu-toggle" class="pill-btn" title="展开/收起功能栏">
+          <span class="icon">☰</span>
+          <span class="label">功能</span>
+        </button>
+        <button id="btn-code-toggle" class="pill-btn" title="显示/隐藏代码面板">
+          <span class="icon">&lt;/&gt;</span>
+          <span class="label">代码</span>
+        </button>
+        <button id="btn-replay" class="pill-btn" title="重播开场剧情">
+          <span class="icon">↻</span>
+          <span class="label">重播</span>
+        </button>
+      </div>
+
+      <!-- Collapsible Feature Menu (collapsed by default, expands on click) -->
+      <div id="feature-menu" class="feature-menu hidden">
+        <button id="btn-music" class="menu-item-btn" title="八音盒音乐律动">♪ 八音盒</button>
+        <div class="menu-divider"></div>
+        <button class="mode-btn menu-item-btn" data-mode="nebula">星海散落</button>
+        <button class="mode-btn menu-item-btn" data-mode="heart">星尘爱心</button>
+        <button class="mode-btn menu-item-btn" data-mode="snowflake">晶莹雪花</button>
+        <button class="mode-btn menu-item-btn active" data-mode="tree">冰晶圣诞树</button>
+        <button class="mode-btn menu-item-btn accent" id="btn-shockwave">✦ 光波绽放</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Left Interactive Code Panel (collapsed by default) -->
+  <aside id="code-panel" class="code-panel collapsed">
+    <div class="code-header">
+      <span class="dot red"></span>
+      <span class="dot yellow"></span>
+      <span class="dot green"></span>
+      <span class="filename">noel.js</span>
+      <span class="hint">点击任意行施法</span>
+    </div>
+    <div class="code-body" id="code-lines">
+      <div class="code-line comment"><span class="ln">1</span><span class="txt">// Silent Night · Crystal Frost</span></div>
+      <div class="code-line clickable" data-action="spiral"><span class="ln">2</span><span class="txt"><span class="kw">await</span> snow.<span class="fn">bounceAndSpiralUp</span>();</span></div>
+      <div class="code-line clickable" data-action="burst"><span class="ln">3</span><span class="txt"><span class="kw">await</span> frost.<span class="fn">burstInto</span>(tree);</span></div>
+      <div class="code-line clickable" data-action="starTip"><span class="ln">4</span><span class="txt">tree.top = <span class="fn">crystalSnowflake</span>();</span></div>
+      <div class="code-line clickable" data-action="heart"><span class="ln">5</span><span class="txt"><span class="kw">await</span> dust.<span class="fn">morph</span>(<span class="str">"heart"</span>);</span></div>
+      <div class="code-line clickable" data-action="snowflake"><span class="ln">6</span><span class="txt"><span class="kw">await</span> dust.<span class="fn">morph</span>(<span class="str">"snowflake"</span>);</span></div>
+      <div class="code-line clickable" data-action="nebula"><span class="ln">7</span><span class="txt"><span class="kw">await</span> dust.<span class="fn">scatter</span>(<span class="str">"nebula"</span>);</span></div>
+      <div class="code-line clickable" data-action="snow"><span class="ln">8</span><span class="txt">snow.<span class="fn">toggle</span>(<span class="str">"blizzard"</span>);</span></div>
+    </div>
+  </aside>
+
+  <!-- Photo Manager Drawer (only accessible when photos exist) -->
+  <aside id="photo-manager" class="photo-manager hidden">
+    <div class="pm-header">
+      <span class="pm-title">已添加照片</span>
+      <div class="pm-actions">
+        <button id="pm-add-more" class="pm-btn">＋ 添加</button>
+        <button id="pm-clear-all" class="pm-btn danger">清空</button>
+        <button id="pm-close" class="pm-close" aria-label="关闭">×</button>
+      </div>
+    </div>
+    <div id="pm-grid" class="pm-grid"></div>
+  </aside>
+
+  <!-- Photo Lightbox Preview (only opens when clicking an added photo frame) -->
+  <div id="photo-lightbox" class="photo-lightbox hidden">
+    <div class="photo-lightbox-inner">
+      <button id="lightbox-close" class="lightbox-close" aria-label="关闭">×</button>
+      <img id="lightbox-img" src="" alt="圣诞树照片" />
+      <div class="lightbox-bar">
+        <button id="lightbox-delete" class="lightbox-del-btn">删除这张照片</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom-Right AI Gesture DEBUG Panel & Toggle Button -->
+  <div id="gesture-debug-panel" class="gesture-debug-panel hidden">
+    <div class="gd-header">
+      <span class="gd-status-dot" id="gd-dot"></span>
+      <span class="gd-title" id="gd-gesture-label">正在启动摄像头...</span>
+      <button id="gd-close" class="gd-close" aria-label="关闭">×</button>
+    </div>
+    <div class="gd-video-wrap">
+      <video id="gesture-video" playsinline muted autoplay></video>
+      <canvas id="gesture-canvas"></canvas>
+    </div>
+    <div class="gd-legend">
+      <span>🖐 张开: 散开</span>
+      <span>✊ 握拳: 聚合</span>
+      <span>👋 移动: 控视角</span>
+      <span>✌ 剪刀手: 打开礼物照片</span>
+    </div>
+  </div>
+  <button id="btn-sound" class="sound-unlock-btn" title="点击开关声音">🔊 声音 开</button>
+  <button id="btn-debug" class="debug-fab" title="查看 AI 手势摄像头调试画面">DEBUG</button>
+
+  <!-- 「接收礼物」开启音乐提示 -->
+  <div id="sound-unlock" class="sound-unlock">
+    <div class="su-card">
+      <button id="su-ok" class="su-btn">接收礼物</button>
+    </div>
+  </div>
+
+  <script type="module" src="./main.js?v=4"></script>
+</body>
+</html>
