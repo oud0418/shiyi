@@ -3659,10 +3659,13 @@ let introCodeTimer = null;
 
 const INTRO_CODE_LINES = [
   '// Silent Night · Crystal Frost',
-  '// miss u, yii',
+  'const frost = new IceCrystal();',
   'await snow.bounceAndSpiralUp();',
+  'frost.bloom(tree);',
+  '// miss u, yii',
   'await frost.burstInto(tree);',
   'tree.top = crystalSnowflake();',
+  'dust.glow("cyan", 0.9);',
   'await dust.morph("heart");',
 ];
 
