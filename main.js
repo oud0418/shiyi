@@ -2578,15 +2578,22 @@ renderer.domElement.addEventListener('pointerup', (e) => {
       const hits = raycaster.intersectObjects(openedMeshes, false);
       if (hits.length > 0 && hits[0].object.userData.photoUrl) {
         openPhotoLightbox(hits[0].object.userData.photoId, hits[0].object.userData.photoUrl);
+        return;
       }
     }
   }
+
+  // 手机：单击空白处触发光波绽放（已避开礼物盒/照片，且拖拽不会触发）
+  triggerShockwave(pointer3D.clone());
+  triggerTopBurst(pointer3D.clone());
+  playIceTapSound(0);
 });
 
 renderer.domElement.addEventListener('dblclick', (e) => {
   updatePointer(e.clientX, e.clientY);
   triggerShockwave(pointer3D.clone());
   triggerTopBurst(pointer3D.clone());
+  playIceTapSound(0);
 });
 
 // ============================================================================
