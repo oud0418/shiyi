@@ -803,11 +803,11 @@ html, body {
   line-height: 1.85;
   padding: 12px 15px;
   color: rgba(206, 238, 255, 0.55);
-  border-radius: 12px;
-  border: 1px solid rgba(140, 220, 255, 0.12);
-  background: linear-gradient(160deg, rgba(16, 40, 78, 0.28), rgba(3, 13, 32, 0.04));
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  border-radius: 0;
+  border: none;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .intro-code-line {
