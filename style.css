@@ -1037,7 +1037,7 @@ html, body {
 .code-panel {
   top: 0;
   left: 0;
-  width: 46vw;
+  width: 300px;
   height: 100vh;
   max-width: none;
   border-radius: 0;
@@ -1046,7 +1046,7 @@ html, body {
   pointer-events: none;
 }
 .code-panel.collapsed {
-  transform: translateX(-60vw);
+  transform: translateX(-360px);
   opacity: 0;
 }
 .code-header {
@@ -1059,7 +1059,7 @@ html, body {
   padding: 4px 12px 16px 18px;
   font-size: 10.5px;
   line-height: 1.55;
-  column-count: 2;
+  column-count: 1;
   column-gap: 18px;
   height: calc(100vh - 110px);
   overflow: hidden;
