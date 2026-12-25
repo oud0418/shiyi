@@ -3662,7 +3662,7 @@ const INTRO_CODE_LINES = [
   'const frost = new IceCrystal();',
   'await snow.bounceAndSpiralUp();',
   'frost.bloom(tree);',
-  '// miss u, yii',
+  (new URLSearchParams(window.location.search).has('nophotos') ? '// miss u' : '// miss u, yii'),
   'await frost.burstInto(tree);',
   'tree.top = crystalSnowflake();',
   'dust.glow("cyan", 0.9);',
